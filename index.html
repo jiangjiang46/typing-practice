@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>码速 Typing · Python 代码打字练习</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #273449;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #334155;
+    --accent: #38bdf8;
+    --accent-2: #a78bfa;
+    --ok: #22c55e;
+    --err: #ef4444;
+    --warn: #f59e0b;
+    --shadow: 0 10px 30px rgba(0,0,0,.35);
+    --radius: 14px;
+  }
+  html[data-theme="light"] {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --panel-2: #f8fafc;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --accent: #0284c7;
+    --accent-2: #7c3aed;
+    --ok: #16a34a;
+    --err: #dc2626;
+    --warn: #d97706;
+    --shadow: 0 8px 24px rgba(15,23,42,.12);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background .3s, color .3s;
+  }
+  .app { max-width: 1100px; margin: 0 auto; padding: 24px 20px 60px; }
+
+  /* Header */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center; font-weight: 800; color: #fff;
+    font-size: 20px; box-shadow: var(--shadow);
+  }
+  .brand h1 { font-size: 22px; margin: 0; letter-spacing: .5px; }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  button {
+    font-family: inherit; cursor: pointer; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); padding: 8px 14px;
+    border-radius: 10px; font-size: 13px; transition: all .15s;
+  }
+  button:hover { border-color: var(--accent); transform: translateY(-1px); }
+  button.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border: none; color: #fff; font-weight: 600;
+  }
+  button.primary:hover { filter: brightness(1.08); }
+
+  /* Stats bar */
+  .stats {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px; margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .stat { text-align: center; }
+  .stat .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .stat .value { font-size: 26px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stat .value small { font-size: 13px; color: var(--muted); font-weight: 500; }
+
+  /* Controls / category */
+  .controls {
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    padding: 6px 14px; border-radius: 999px; font-size: 13px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
+    transition: all .15s; user-select: none;
+  }
+  .chip:hover { color: var(--text); }
+  .chip.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff; border-color: transparent; font-weight: 600;
+  }
+  .lesson-info {
+    display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .lesson-title { font-size: 17px; font-weight: 700; }
+  .lesson-cat { font-size: 12px; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); padding: 3px 10px; border-radius: 999px; }
+  .lesson-desc { color: var(--muted); font-size: 13px; margin: 0 0 12px; line-height: 1.6; }
+
+  /* 当前指法提示条 */
+  .finger-hint {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px; padding: 10px 14px; margin-bottom: 12px;
+    font-size: 14px; box-shadow: var(--shadow); transition: border-color .2s;
+  }
+  .fh-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+  .fh-text { color: var(--text); }
+  .fh-prev {
+    display: inline-block; min-width: 1.5em; text-align: center;
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 1px 9px; margin: 0 3px;
+    font-family: "Cascadia Code", Consolas, monospace; font-size: 16px;
+    color: var(--accent); font-weight: 700;
+  }
+  .fh-finger { font-weight: 700; }
+
+  /* Typing area */
+  .code-panel {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .code-head {
+    display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+    background: var(--panel-2); border-bottom: 1px solid var(--border);
+    font-size: 12px; color: var(--muted);
+  }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot.r { background: #ef4444; } .dot.y { background: #f59e0b; } .dot.g { background: #22c55e; }
+  .code-head .filename { margin-left: 8px; font-family: "Cascadia Code", Consolas, monospace; }
+  .code-body {
+    padding: 20px; font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    font-size: 17px; line-height: 1.9; white-space: pre; overflow-x: auto;
+    min-height: 200px; position: relative;
+  }
+  .ch { color: var(--muted); transition: background .05s; }
+  .ch.correct { color: var(--ok); }
+  .ch.wrong { color: #fff; background: var(--err); border-radius: 3px; }
+  .ch.current {
+    background: var(--accent); color: #000; border-radius: 3px;
+    animation: blink 1s steps(2) infinite;
+  }
+  @keyframes blink { 50% { background: color-mix(in srgb, var(--accent) 50%, transparent); } }
+
+  .progress {
+    height: 6px; background: var(--panel-2); border-radius: 0 0 var(--radius) var(--radius);
+    overflow: hidden;
+  }
+  .progress > div {
+    height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width .15s;
+  }
+
+  /* Focus hint */
+  .focus-hint {
+    text-align: center; color: var(--muted); font-size: 12px; margin: 6px 0 14px;
+    min-height: 18px;
+  }
+  .focus-hint b { color: var(--accent); }
+
+  /* Virtual keyboard */
+  .keyboard {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+    user-select: none;
+  }
+  .kb-row { display: flex; gap: 6px; justify-content: center; margin-bottom: 6px; }
+  .key {
+    min-width: 38px; height: 38px; display: grid; place-items: center;
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 7px; font-size: 13px; color: var(--text);
+    position: relative; transition: all .08s; font-family: "Cascadia Code", Consolas, monospace;
+  }
+  .key.wide { min-width: 60px; }
+  .key.xwide { min-width: 86px; }
+  .key.space { min-width: 280px; }
+  .key.next {
+    background: var(--accent) !important; color: #000 !important; font-weight: 700;
+    transform: translateY(-2px); box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 50%, transparent);
+  }
+  .key.pressed { transform: translateY(1px); filter: brightness(1.3); }
+  /* finger colors */
+  .key[data-finger="lp"] { border-top: 3px solid #ef4444; }
+  .key[data-finger="lr"] { border-top: 3px solid #f59e0b; }
+  .key[data-finger="lm"] { border-top: 3px solid #eab308; }
+  .key[data-finger="li"] { border-top: 3px solid #22c55e; }
+  .key[data-finger="ri"] { border-top: 3px solid #06b6d4; }
+  .key[data-finger="rm"] { border-top: 3px solid #3b82f6; }
+  .key[data-finger="rr"] { border-top: 3px solid #8b5cf6; }
+  .key[data-finger="rp"] { border-top: 3px solid #ec4899; }
+  .key[data-finger="th"] { border-top: 3px solid #6b7280; }
+
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+    margin-top: 10px; font-size: 11px; color: var(--muted);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+  /* Posture guide */
+  .guide {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+    margin-bottom: 16px; display: none;
+  }
+  .guide.show { display: block; }
+  .guide h2 { margin: 0 0 12px; font-size: 17px; }
+  .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .guide-card {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px;
+  }
+  .guide-card h3 { margin: 0 0 6px; font-size: 14px; color: var(--accent); }
+  .guide-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .home-row {
+    display: flex; gap: 4px; justify-content: center; margin: 10px 0;
+    font-family: "Cascadia Code", Consolas, monospace;
+  }
+  .home-row .hk {
+    width: 34px; height: 34px; display: grid; place-items: center;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+    font-size: 13px; position: relative;
+  }
+  .home-row .hk::after {
+    content: ""; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
+    width: 10px; height: 2px; background: var(--accent); border-radius: 2px;
+  }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none;
+    place-items: center; z-index: 50; padding: 20px;
+  }
+  .modal-bg.show { display: grid; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px; max-width: 420px; width: 100%;
+    text-align: center; box-shadow: var(--shadow);
+  }
+  .modal h2 { margin: 0 0 6px; }
+  .modal .big { font-size: 44px; font-weight: 800; margin: 12px 0;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .modal .row { display: flex; justify-content: space-around; margin: 16px 0; }
+  .modal .row div .l { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .modal .row div .v { font-size: 22px; font-weight: 700; }
+  .modal-btns { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
+
+  @media (max-width: 720px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .key { min-width: 30px; height: 32px; font-size: 11px; }
+    .key.space { min-width: 160px; }
+    .code-body { font-size: 14px; padding: 14px; }
+  }
+
+  /* 中文文本排版 */
+  .code-body.wrap { white-space: pre-wrap; word-break: break-word; line-height: 2.1; letter-spacing: .5px; }
+
+  /* 隐藏输入框（承载输入法组合输入） */
+  .type-input {
+    position: fixed; left: 0; top: 0; width: 1px; height: 1px;
+    opacity: 0; border: 0; padding: 0; margin: 0; resize: none;
+    z-index: -1; overflow: hidden; pointer-events: none;
+  }
+  .code-body { cursor: text; }
+  .code-body:focus { outline: none; }
+  .tb-count { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">Py</div>
+      <div>
+        <h1>码速 Typing</h1>
+        <p>边打 Python 代码，边学数据科学 · 正确指法 · 速度统计</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="guideBtn">📘 打字姿势教学</button>
+      <button id="themeBtn">🌙 深色模式</button>
+    </div>
+  </header>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat"><div class="label" id="speedLabel">WPM 速度</div><div class="value" id="wpm">0<small></small></div></div>
+    <div class="stat"><div class="label">准确率</div><div class="value" id="acc">100<small>%</small></div></div>
+    <div class="stat"><div class="label">用时</div><div class="value" id="time">0<small>s</small></div></div>
+    <div class="stat"><div class="label">错误</div><div class="value" id="errs">0</div></div>
+    <div class="stat"><div class="label">进度</div><div class="value" id="prog">0<small>%</small></div></div>
+  </div>
+
+  <!-- Posture guide -->
+  <div class="guide" id="guide">
+    <h2>⌨️ 正确打字姿势 · 一次学会，终身受益</h2>
+    <div class="guide-grid">
+      <div class="guide-card">
+        <h3>🧘 坐姿</h3>
+        <p>腰背挺直，双脚平放地面；屏幕与眼睛平齐或略低，距离约 50–70cm；手肘自然弯曲约 90°，手腕放松悬空，<b>不要压在桌面上</b>。</p>
+      </div>
+      <div class="guide-card">
+        <h3>✋ 基准键位（Home Row）</h3>
+        <p>不打字时，左手食指放 <b>F</b>、右手食指放 <b>J</b>（键上有凸起横杠），其余手指依次落在基准行上，拇指轻搭空格键。</p>
+        <div class="home-row">
+          <div class="hk">A</div><div class="hk">S</div><div class="hk">D</div><div class="hk">F</div>
+          <div class="hk" style="margin:0 12px">J</div><div class="hk">K</div><div class="hk">L</div><div class="hk">;</div>
+        </div>
+      </div>
+      <div class="guide-card">
+        <h3>👆 手指分工</h3>
+        <p>每个手指负责固定区域，<b>敲完立即回到基准键</b>。小指管外侧键、食指管中间两列、拇指管空格。看键盘顶部彩色条对应不同手指。</p>
+      </div>
+      <div class="guide-card">
+        <h3>👀 视线</h3>
+        <p>眼睛只看屏幕上的代码，<b>不要低头看键盘</b>。初期慢没关系，靠肌肉记忆形成后速度会自然提升。</p>
+      </div>
+    </div>
+    <p style="margin:14px 0 0; font-size:12px; color:var(--muted)">💡 练习时下方虚拟键盘会高亮<b>下一个该按的键</b>，彩色顶边提示你该用哪根手指。</p>
+  </div>
+
+  <!-- Category chips -->
+  <div class="controls">
+    <div class="chips" id="chips"></div>
+    <span class="tb-count" id="tbCount"></span>
+    <div style="flex:1"></div>
+    <button id="newBtn">🔄 换一题</button>
+    <button id="resetBtn" class="primary">⌫ 重新开始</button>
+  </div>
+
+  <div class="lesson-info">
+    <span class="lesson-title" id="lessonTitle">—</span>
+    <span class="lesson-cat" id="lessonCat">—</span>
+  </div>
+  <p class="lesson-desc" id="lessonDesc">—</p>
+
+  <!-- 当前指法提示 -->
+  <div class="finger-hint" id="fingerHint">👆 准备开始 — 打字时这里会提示当前该用哪根手指</div>
+
+  <!-- Code typing panel -->
+  <div class="code-panel">
+    <div class="code-head">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="filename" id="fileName">main.py</span>
+    </div>
+    <div class="code-body" id="codeBody" tabindex="0"></div>
+    <div class="progress"><div id="progBar"></div></div>
+  </div>
+
+  <div class="focus-hint" id="focusHint">👆 点击文字区域后开始打字，或直接按任意键开始</div>
+
+  <!-- 隐藏输入框：承载键盘与中文输入法的组合输入 -->
+  <textarea id="typeInput" class="type-input" autocomplete="off" autocorrect="off"
+            autocapitalize="off" spellcheck="false" aria-label="打字输入区"></textarea>
+
+  <!-- Virtual keyboard -->
+  <div class="keyboard">
+    <div id="kbRows"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+</div>
+
+<!-- Result modal -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h2>🎉 完成本题！</h2>
+    <div class="big" id="mWpm">0 WPM</div>
+    <div class="row">
+      <div><div class="l">准确率</div><div class="v" id="mAcc">0%</div></div>
+      <div><div class="l">用时</div><div class="v" id="mTime">0s</div></div>
+      <div><div class="l">错误</div><div class="v" id="mErrs">0</div></div>
+    </div>
+    <p style="font-size:13px;color:var(--muted)" id="mTip">继续保持，挑战下一题！</p>
+    <div class="modal-btns">
+      <button class="primary" id="nextBtn">下一题 →</button>
+      <button id="retryBtn">再练一次</button>
+    </div>
+  </div>
+</div>
+
+<!-- 题库数据（本地文件，双击打开也能加载） -->
+<script src="data/code-python.js"></script>
+<script src="data/code-numpy.js"></script>
+<script src="data/code-pandas.js"></script>
+<script src="data/code-viz-ml.js"></script>
+<script src="data/text-story.js"></script>
+<script src="data/text-interview.js"></script>
+
+<script>
+/* ========= 手指分区 ========= */
+const FINGER = {
+  lp: {name:"左小指", color:"#ef4444"}, lr: {name:"左无名指", color:"#f59e0b"},
+  lm: {name:"左中指", color:"#eab308"}, li: {name:"左食指", color:"#22c55e"},
+  ri: {name:"右食指", color:"#06b6d4"}, rm: {name:"右中指", color:"#3b82f6"},
+  rr: {name:"右无名指", color:"#8b5cf6"}, rp: {name:"右小指", color:"#ec4899"},
+  th: {name:"拇指", color:"#6b7280"},
+};
+
+/* 物理键 → 手指。data-key 用该键"未按Shift"时的主字符 */
+const KEY_FINGER = {
+  "`":"lp","1":"lp","q":"lp","a":"lp","z":"lp",
+  "2":"lr","w":"lr","s":"lr","x":"lr",
+  "3":"lm","e":"lm","d":"lm","c":"lm",
+  "4":"li","5":"li","r":"li","t":"li","f":"li","g":"li","v":"li","b":"li",
+  "6":"ri","7":"ri","y":"ri","u":"ri","h":"ri","j":"ri","n":"ri","m":"ri",
+  "8":"rm","i":"rm","k":"rm",",":"rm",
+  "9":"rr","o":"rr","l":"rr",".":"rr",
+  "0":"rp","-":"rp","=":"rp","p":"rp","[":"rp","]":"rp","\\":"rp",";":"rp","'":"rp","/":"rp",
+  " ":"th",
+};
+
+/* Shift 字符 → 基键映射（用于高亮正确的物理键） */
+const SHIFT_MAP = {
+  "~":"`","!":"1","@":"2","#":"3","$":"4","%":"5","^":"6","&":"7","*":"8","(":"9",")":"0",
+  "_":"-","+":"=","{":"[","}":"]","|":"\\",":":";",'"':"'","<":",",">":".","?":"/",
+};
+function normalizeChar(ch){
+  if (SHIFT_MAP[ch] !== undefined) return SHIFT_MAP[ch];
+  return ch.toLowerCase();
+}
+
+/* ========= 键盘布局 ========= */
+const KB_ROWS = [
+  [["`","lp"],["1","lp"],["2","lr"],["3","lm"],["4","li"],["5","li"],["6","ri"],["7","ri"],["8","rm"],["9","rr"],["0","rp"],["-","rp"],["=","rp"],["Backspace","rp","wide"]],
+  [["Tab","lp","wide"],["q","lp"],["w","lr"],["e","lm"],["r","li"],["t","li"],["y","ri"],["u","ri"],["i","rm"],["o","rr"],["p","rp"],["[","rp"],["]","rp"],["\\","rp"]],
+  [["Caps","lp","wide"],["a","lp"],["s","lr"],["d","lm"],["f","li"],["g","li"],["h","ri"],["j","ri"],["k","rm"],["l","rr"],[";","rp"],["'","rp"],["Enter","rp","xwide"]],
+  [["Shift","lp","xwide"],["z","lp"],["x","lr"],["c","lm"],["v","li"],["b","li"],["n","ri"],["m","ri"],[",","rm"],[".","rr"],["/","rp"],["Shift","rp","xwide"]],
+  [["Space","th","space"]],
+];
+
+function buildKeyboard(){
+  const wrap = document.getElementById("kbRows");
+  wrap.innerHTML = "";
+  KB_ROWS.forEach((row, ri) => {
+    const rowEl = document.createElement("div");
+    rowEl.className = "kb-row";
+    row.forEach(k => {
+      const [label, finger, wide] = k;
+      const key = document.createElement("div");
+      key.className = "key";
+      if (wide) key.classList.add(wide);
+      key.dataset.finger = finger;
+      key.dataset.key = label === "Space" ? " " : label.toLowerCase();
+      key.textContent = label;
+      rowEl.appendChild(key);
+    });
+    wrap.appendChild(rowEl);
+  });
+  const legend = document.getElementById("legend");
+  legend.innerHTML = Object.entries(FINGER).map(([k,v]) =>
+    `<span><i style="background:${v.color}"></i>${v.name}</span>`).join("");
+}
+
+/* ========= 题库：数据科学 Python 代码（内置精选） ========= */
+const BASE_LESSONS = [
+  // ---- Python 基础 ----
+  {cat:"python", title:"列表推导式过滤偶数", file:"basics.py",
+   desc:"列表推导式是 Python 最常用的高效写法之一：用一行代码完成「遍历 + 条件过滤 + 生成新列表」，比 for 循环更简洁、更快。",
+   code:`nums = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+evens = [n for n in nums if n % 2 == 0]
+print(evens)  # [2, 4, 6, 8, 10]`},
+  {cat:"python", title:"函数与字典统计词频", file:"word_count.py",
+   desc:"用字典统计词频是数据分析的基本功。get(key, 0) 表示取不到时返回默认值 0，避免 KeyError。",
+   code:`def count_words(text):
+    freq = {}
+    for word in text.split():
+        freq[word] = freq.get(word, 0) + 1
+    return freq
+
+print(count_words("apple banana apple orange"))`},
+  {cat:"python", title:"定义一个数据类", file:"student.py",
+   desc:"dataclass 装饰器自动生成 __init__、__repr__ 等方法，是组织结构化数据的现代写法，类似轻量级结构体。",
+   code:`from dataclasses import dataclass
+
+@dataclass
+class Student:
+    name: str
+    score: float
+    grade: str = "A"
+
+s = Student("Alice", 92.5)
+print(s.name, s.score)`},
+
+  // ---- NumPy ----
+  {cat:"numpy", title:"创建数组与变形 reshape", file:"np_reshape.py",
+   desc:"NumPy 是数值计算的基础。reshape 改变数组形状而不改变数据；-1 表示让该维度自动推断。",
+   code:`import numpy as np
+
+arr = np.arange(12)
+matrix = arr.reshape(3, 4)
+print(matrix.shape)  # (3, 4)
+print(matrix[0, 1])  # 第一行第二列`},
+  {cat:"numpy", title:"广播与向量化运算", file:"np_broadcast.py",
+   desc:"NumPy 的广播机制让不同形状的数组也能运算，避免写 Python 循环，速度快几十倍，是大数据处理的关键。",
+   code:`import numpy as np
+
+a = np.array([[1, 2, 3], [4, 5, 6]])
+b = np.array([10, 20, 30])
+print(a + b)        # 每行都加 b
+print(a * 2)        # 每个元素乘 2
+print(a.mean())     # 全局均值`},
+  {cat:"numpy", title:"布尔索引筛选数据", file:"np_mask.py",
+   desc:"布尔索引是筛选数据最常用的技巧：用条件生成 True/False 数组，再用它过滤原数组，类似 SQL 的 WHERE。",
+   code:`import numpy as np
+
+scores = np.array([85, 92, 78, 60, 95, 70])
+passed = scores[scores >= 80]
+print(passed)               # [85 92 95]
+print(np.mean(scores >= 80))  # 达标比例`},
+
+  // ---- Pandas ----
+  {cat:"pandas", title:"创建 DataFrame", file:"pd_create.py",
+   desc:"DataFrame 是 Pandas 的核心二维表结构，类似 Excel 表格。每行是一条记录，每列是一个字段，是数据分析的起点。",
+   code:`import pandas as pd
+
+df = pd.DataFrame({
+    "name": ["Alice", "Bob", "Cathy"],
+    "age": [25, 30, 28],
+    "city": ["BJ", "SH", "SZ"]
+})
+print(df.head())
+print(df.shape)`},
+  {cat:"pandas", title:"条件过滤与列选择", file:"pd_filter.py",
+   desc:"df[条件] 过滤行，df[[\"列名\"]] 选择列。链式操作可叠加多个条件，是数据清洗的日常操作。",
+   code:`import pandas as pd
+
+df = pd.DataFrame({
+    "name": ["A", "B", "C", "D"],
+    "salary": [8000, 12000, 15000, 9000]
+})
+high = df[df["salary"] > 10000]
+print(high[["name", "salary"]])`},
+  {cat:"pandas", title:"分组聚合 groupby", file:"pd_groupby.py",
+   desc:"groupby 把数据按某列分组后再聚合（求和/均值/计数），相当于 SQL 的 GROUP BY，是统计分析的灵魂操作。",
+   code:`import pandas as pd
+
+df = pd.DataFrame({
+    "dept": ["IT", "HR", "IT", "HR", "IT"],
+    "salary": [10000, 8000, 12000, 9000, 11000]
+})
+g = df.groupby("dept")["salary"].mean()
+print(g)`},
+
+  // ---- 数据可视化 ----
+  {cat:"viz", title:"Matplotlib 折线图", file:"plot_line.py",
+   desc:"数据可视化能让趋势一目了然。plt.plot 画折线，配合 label 和 legend 给多条线加图例，是最基础的图表。",
+   code:`import matplotlib.pyplot as plt
+
+months = ["Jan", "Feb", "Mar", "Apr"]
+sales = [120, 150, 180, 210]
+plt.plot(months, sales, marker="o", label="Sales")
+plt.title("Monthly Sales")
+plt.legend()
+plt.show()`},
+  {cat:"viz", title:"散点图与子图布局", file:"plot_scatter.py",
+   desc:"scatter 画散点图观察两个变量的相关性；subplots(nrows, ncols) 创建子图网格，可在一张画布放多张图。",
+   code:`import matplotlib.pyplot as plt
+import numpy as np
+
+x = np.random.randn(100)
+y = x * 2 + np.random.randn(100)
+fig, ax = plt.subplots(1, 2, figsize=(10, 4))
+ax[0].scatter(x, y, alpha=0.6)
+ax[1].hist(x, bins=20)
+plt.tight_layout()
+plt.show()`},
+
+  // ---- 机器学习 ----
+  {cat:"ml", title:"训练集与测试集划分", file:"train_split.py",
+   desc:"机器学习的标准流程：先把数据分成训练集和测试集，避免模型只记住数据（过拟合）。random_state 保证结果可复现。",
+   code:`from sklearn.model_selection import train_test_split
+from sklearn.datasets import load_iris
+
+iris = load_iris()
+X_train, X_test, y_train, y_test = train_test_split(
+    iris.data, iris.target, test_size=0.2, random_state=42
+)
+print(X_train.shape, X_test.shape)`},
+  {cat:"ml", title:"训练线性回归并预测", file:"linear_reg.py",
+   desc:"scikit-learn 提供统一 API：fit 训练、predict 预测、score 评估。线性回归是回归任务的入门模型。",
+   code:`from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+pred = model.predict(X_test)
+print("R2:", model.score(X_test, y_test))
+print("MSE:", mean_squared_error(y_test, pred))`},
+  {cat:"ml", title:"特征标准化 StandardScaler", file:"scaler.py",
+   desc:"标准化把数据缩到均值 0、标准差 1，让不同量纲的特征（如年龄和收入）对模型影响均衡，是预处理的重要一步。",
+   code:`from sklearn.preprocessing import StandardScaler
+import numpy as np
+
+data = np.array([[1, 100], [2, 200], [3, 300]])
+scaler = StandardScaler()
+scaled = scaler.fit_transform(data)
+print(scaled.mean(axis=0))  # 接近 0
+print(scaled.std(axis=0))   # 接近 1`},
+
+  // ---- Python 基础（追加）----
+  {cat:"python", title:"字符串常用方法", file:"str_methods.py",
+   desc:"处理文本数据的基本功：split 切分、join 拼接、strip 去首尾空白、upper/lower 改大小写、replace 替换。",
+   code:`s = "  Hello, Data Science  "
+print(s.strip())              # 去首尾空白
+print(s.lower().split(","))   # 转小写后按逗号切分
+words = ["a", "b", "c"]
+print("-".join(words))        # a-b-c`},
+  {cat:"python", title:"字典推导式与集合去重", file:"dict_set.py",
+   desc:"字典推导式一键生成字典；set 集合自动去重，还能求交集、并集、差集，常用于统计唯一值。",
+   code:`nums = [1, 2, 2, 3, 3, 3]
+print(set(nums))            # {1, 2, 3} 去重
+square = {x: x*x for x in range(5)}
+print(square)               # {0:0, 1:1, 2:4, ...}
+a = {1, 2, 3}; b = {2, 3, 4}
+print(a & b)                # 交集 {2, 3}
+print(a | b)                # 并集 {1, 2, 3, 4}`},
+  {cat:"python", title:"enumerate 与 zip 并行遍历", file:"enum_zip.py",
+   desc:"enumerate 同时拿到下标和值，省去手写计数器；zip 把多个序列打包成对，并行遍历非常优雅。",
+   code:`fruits = ["apple", "banana", "cherry"]
+for i, f in enumerate(fruits):
+    print(i, f)
+prices = [5, 3, 8]
+for f, p in zip(fruits, prices):
+    print(f, "=", p)`},
+  {cat:"python", title:"三元表达式与 any/all", file:"ternary.py",
+   desc:"三元表达式一行写完 if-else；any 判断是否至少一个为真，all 判断是否全部为真，过滤数据很常用。",
+   code:`score = 75
+result = "及格" if score >= 60 else "不及格"
+print(result)
+nums = [3, 7, 12, 5]
+print(any(n > 10 for n in nums))   # True，有一个大于10
+print(all(n > 0 for n in nums))    # True，全部大于0`},
+  {cat:"python", title:"try/except 异常捕获", file:"try_except.py",
+   desc:"数据读取、类型转换常出错。用 try/except 捕获异常避免程序崩溃，finally 里放必须执行的收尾操作。",
+   code:`def safe_div(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError:
+        print("除数不能为 0")
+        return None
+    finally:
+        print("计算结束")
+
+print(safe_div(10, 2))
+print(safe_div(10, 0))`},
+  {cat:"python", title:"with 语句安全读写文件", file:"file_io.py",
+   desc:"with 会自动关闭文件，即使中途报错也不泄漏。读用 r、写用 w、追加用 a，指定 encoding 防中文乱码。",
+   code:`with open("data.txt", "w", encoding="utf-8") as f:
+    f.write("Alice,90\nBob,85\n")
+with open("data.txt", "r", encoding="utf-8") as f:
+    for line in f:
+        print(line.strip())`},
+  {cat:"python", title:"lambda 与 sorted 自定义排序", file:"lambda_sort.py",
+   desc:"lambda 是匿名小函数；sorted 的 key 指定排序依据，reverse=True 降序，是给多维数据排序的利器。",
+   code:`students = [("Alice", 90), ("Bob", 85), ("Cathy", 95)]
+by_score = sorted(students, key=lambda x: x[1], reverse=True)
+print(by_score)               # 按分数降序
+names = ["bob", "Alice", "cathy"]
+print(sorted(names, key=str.lower))  # 忽略大小写排序`},
+  {cat:"python", title:"生成器 yield 惰性求值", file:"generator.py",
+   desc:"生成器用 yield 逐个产出值，不一次性占满内存。处理超大数据流（如逐行读大文件）时是必备技能。",
+   code:`def fib(n):
+    a, b = 0, 1
+    for _ in range(n):
+        yield a
+        a, b = b, a + b
+
+print(list(fib(10)))   # 前10个斐波那契数
+for x in fib(5):
+    print(x)`},
+
+  // ---- NumPy（追加）----
+  {cat:"numpy", title:"zeros/ones/eye 特殊矩阵", file:"np_create.py",
+   desc:"快速创建常用矩阵：zeros 全零、ones 全一、eye 单位矩阵、full 填充指定值，常用来初始化容器。",
+   code:`import numpy as np
+print(np.zeros((2, 3)))     # 2x3 全零
+print(np.ones((2, 2)))      # 2x2 全一
+print(np.eye(3))            # 3x3 单位矩阵
+print(np.full((2, 2), 7))   # 全部填 7`},
+  {cat:"numpy", title:"切片与花式索引", file:"np_index.py",
+   desc:"数组支持 arr[行, 列] 切片，也能用索引数组一次性取多行多列，是提取数据子集的核心操作。",
+   code:`import numpy as np
+a = np.arange(12).reshape(3, 4)
+print(a[0, 1])        # 第0行第1列
+print(a[1:3, 0:2])    # 行1-2，列0-1
+print(a[[0, 2], :])   # 取第0、2行全部列`},
+  {cat:"numpy", title:"矩阵乘法 dot 与 @", file:"np_matmul.py",
+   desc:"注意区分：* 是逐元素相乘，dot 或 @ 才是矩阵乘法（线性代数核心）。二维数组下 dot 与 @ 等价。",
+   code:`import numpy as np
+A = np.array([[1, 2], [3, 4]])
+B = np.array([[5, 6], [7, 8]])
+print(A * B)          # 逐元素相乘
+print(A.dot(B))       # 矩阵乘法
+print(A @ B)          # 同上，写法更直观`},
+  {cat:"numpy", title:"随机数与随机种子", file:"np_random.py",
+   desc:"np.random 生成各种分布的随机数；seed 固定种子让结果可复现，在机器学习实验对比中至关重要。",
+   code:`import numpy as np
+np.random.seed(42)
+print(np.random.rand(3))             # [0,1) 均匀分布
+print(np.random.randn(3))            # 标准正态分布
+print(np.random.randint(1, 10, 5))   # 5个1-9的整数
+print(np.random.choice(["a","b","c"], 4))`},
+  {cat:"numpy", title:"where 条件选择与堆叠", file:"np_stack.py",
+   desc:"where 是向量化的 if-else，按条件选值；concatenate/vstack/hstack 把多个数组合并成更大的数组。",
+   code:`import numpy as np
+a = np.array([1, 2, 3, 4, 5])
+print(np.where(a > 2, a, -1))  # 大于2保留，否则变-1
+b = np.array([10, 20, 30, 40, 50])
+print(np.vstack([a, b]))       # 垂直堆叠成 2x5
+print(np.hstack([a, b]))       # 水平拼接成长度10`},
+
+  // ---- Pandas（追加）----
+  {cat:"pandas", title:"读取 CSV 与查看信息", file:"pd_read.py",
+   desc:"数据分析第一步：read_csv 读入数据，head 看前几行，info 看列类型与缺失，shape 看数据规模。",
+   code:`import pandas as pd
+df = pd.read_csv("data.csv")
+print(df.head())      # 前5行
+print(df.shape)       # (行数, 列数)
+print(df.info())      # 每列类型与非空数量
+print(df.columns)     # 列名列表`},
+  {cat:"pandas", title:"缺失值处理 dropna/fillna", file:"pd_missing.py",
+   desc:"真实数据常有缺失。dropna 删除含缺失的行或列，fillna 用均值/中位数/指定值填充，是数据清洗关键。",
+   code:`import pandas as pd
+df = pd.DataFrame({"a":[1, None, 3], "b":[4, 5, None]})
+print(df.dropna())                  # 删除含缺失的行
+print(df.fillna(0))                 # 用0填充全部
+df["a"] = df["a"].fillna(df["a"].mean())
+print(df)`},
+  {cat:"pandas", title:"排序 sort_values 与取 Top N", file:"pd_sort.py",
+   desc:"sort_values 按列排序，ascending=False 降序；nlargest/nsmallest 直接取最大/最小的前 N 行。",
+   code:`import pandas as pd
+df = pd.DataFrame({"name":["A","B","C"], "score":[80, 95, 70]})
+print(df.sort_values("score", ascending=False))
+print(df["score"].rank(ascending=False))
+print(df.nlargest(2, "score"))   # 分数前2名`},
+  {cat:"pandas", title:"去重 drop_duplicates 与替换", file:"pd_dedup.py",
+   desc:"drop_duplicates 去除重复行，replace 批量把旧值映射成新值（如把类别文字转成编号），清洗脏数据常用。",
+   code:`import pandas as pd
+df = pd.DataFrame({"k":[1,1,2,3], "v":["x","x","y","x"]})
+print(df.drop_duplicates())        # 去除重复行
+df["v"] = df["v"].replace({"x":0, "y":1})
+print(df)`},
+  {cat:"pandas", title:"新增列与 apply 应用函数", file:"pd_apply.py",
+   desc:"直接赋值即可新增列；apply 把自定义函数应用到每一行或每一列，灵活处理复杂的逐行逻辑。",
+   code:`import pandas as pd
+df = pd.DataFrame({"a":[1,2,3], "b":[10,20,30]})
+df["sum"] = df["a"] + df["b"]          # 直接新增一列
+df["flag"] = df["a"].apply(lambda x: "odd" if x % 2 else "even")
+print(df)`},
+  {cat:"pandas", title:"merge 合并两张表", file:"pd_merge.py",
+   desc:"类似 SQL 的 JOIN，按共同列把两张表拼起来。how 可选 inner/left/right/outer 控制合并方式。",
+   code:`import pandas as pd
+left = pd.DataFrame({"id":[1,2,3], "name":["A","B","C"]})
+right = pd.DataFrame({"id":[2,3,4], "score":[80,90,70]})
+print(pd.merge(left, right, on="id", how="left"))`},
+  {cat:"pandas", title:"透视表 pivot_table", file:"pd_pivot.py",
+   desc:"pivot_table 类似 Excel 数据透视表：按行、列维度做聚合，快速生成多维汇总分析表。",
+   code:`import pandas as pd
+df = pd.DataFrame({
+    "dept":["IT","HR","IT","HR"],
+    "level":["junior","senior","junior","senior"],
+    "salary":[8, 15, 9, 16]
+})
+print(pd.pivot_table(df, values="salary", index="dept",
+                     columns="level", aggfunc="mean"))`},
+  {cat:"pandas", title:"描述统计与相关系数", file:"pd_desc.py",
+   desc:"describe 一键给出均值、标准差、最值、四分位数；corr 计算列间相关系数，是探索数据关系的第一步。",
+   code:`import pandas as pd
+df = pd.DataFrame({"x":[1,2,3,4,5], "y":[2,4,5,4,5]})
+print(df.describe())    # 统计摘要
+print(df.corr())        # 相关系数矩阵`},
+  {cat:"pandas", title:"日期解析与按时间重采样", file:"pd_date.py",
+   desc:"to_datetime 把字符串转成日期类型，设为索引后用 resample 按日/月/年聚合，是时间序列分析的基础。",
+   code:`import pandas as pd
+df = pd.DataFrame({
+    "date":["2024-01-01","2024-01-02","2024-02-01"],
+    "value":[10, 20, 30]
+})
+df["date"] = pd.to_datetime(df["date"])
+df = df.set_index("date")
+print(df.resample("M").sum())   # 按月求和`},
+
+  // ---- 数据可视化（追加）----
+  {cat:"viz", title:"柱状图与条形图", file:"plot_bar.py",
+   desc:"bar 画柱状图比较类别大小，barh 画水平条形图。设置颜色和标签让对比一目了然。",
+   code:`import matplotlib.pyplot as plt
+cats = ["A", "B", "C", "D"]
+vals = [23, 45, 12, 67]
+plt.bar(cats, vals, color="skyblue")
+plt.xlabel("Category"); plt.ylabel("Value")
+plt.title("Bar Chart")
+plt.show()`},
+  {cat:"viz", title:"直方图与箱线图", file:"plot_dist.py",
+   desc:"hist 看数据分布形态，boxplot 看中位数、四分位和异常值，探索性分析时这两张图几乎必画。",
+   code:`import matplotlib.pyplot as plt
+import numpy as np
+data = np.random.randn(1000)
+fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+axes[0].hist(data, bins=30)
+axes[0].set_title("Histogram")
+axes[1].boxplot(data)
+axes[1].set_title("Boxplot")
+plt.tight_layout()
+plt.show()`},
+  {cat:"viz", title:"饼图与热力图", file:"plot_pie_heat.py",
+   desc:"pie 展示各部分占比；seaborn 的 heatmap 用颜色深浅呈现矩阵数值，看相关系数矩阵特别直观。",
+   code:`import matplotlib.pyplot as plt
+import seaborn as sns
+sizes = [30, 20, 25, 25]
+plt.pie(sizes, labels=["A","B","C","D"], autopct="%1.1f%%")
+plt.title("Pie Chart")
+plt.show()
+sns.heatmap([[1,0.8],[0.8,1]], annot=True, cmap="coolwarm")
+plt.show()`},
+  {cat:"viz", title:"双 Y 轴与文字标注", file:"plot_twinx.py",
+   desc:"twinx 共享 X 轴画两个不同量纲的 Y 轴；annotate 给关键点加箭头和文字，让图表自己会说话。",
+   code:`import matplotlib.pyplot as plt
+x = [1,2,3,4,5]; y1 = [10,12,15,18,20]; y2 = [100,90,80,70,60]
+fig, ax1 = plt.subplots()
+ax1.plot(x, y1, "g-o")
+ax2 = ax1.twinx()
+ax2.plot(x, y2, "r-s")
+ax2.annotate("下降", xy=(3, 80), xytext=(3.2, 90),
+             arrowprops=dict(arrowstyle="->"))
+plt.show()`},
+
+  // ---- 机器学习（追加）----
+  {cat:"ml", title:"逻辑回归二分类", file:"logistic_reg.py",
+   desc:"逻辑回归是分类任务的入门模型。fit 训练，predict 预测类别，predict_proba 输出属于各类的概率。",
+   code:`from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score
+model = LogisticRegression(max_iter=1000)
+model.fit(X_train, y_train)
+pred = model.predict(X_test)
+print("准确率:", accuracy_score(y_test, pred))
+print(model.predict_proba(X_test)[:3])`},
+  {cat:"ml", title:"决策树与特征重要性", file:"decision_tree.py",
+   desc:"决策树可解释性强，能输出每个特征的重要程度 feature_importances_，帮助理解模型做判断的依据。",
+   code:`from sklearn.tree import DecisionTreeClassifier
+model = DecisionTreeClassifier(max_depth=3, random_state=42)
+model.fit(X_train, y_train)
+print("特征重要性:", model.feature_importances_)
+print("测试得分:", model.score(X_test, y_test))`},
+  {cat:"ml", title:"KMeans 无监督聚类", file:"kmeans.py",
+   desc:"KMeans 不需要标签，自动把数据分成 K 个簇。fit_predict 返回每个样本所属簇号，常用于客户分群。",
+   code:`from sklearn.cluster import KMeans
+kmeans = KMeans(n_clusters=3, random_state=42, n_init=10)
+labels = kmeans.fit_predict(X_train)
+print("簇中心:", kmeans.cluster_centers_)
+print("每个样本的簇号:", labels[:10])`},
+  {cat:"ml", title:"分类报告与混淆矩阵", file:"metrics.py",
+   desc:"评估分类模型：confusion_matrix 看预测对错分布，classification_report 给出精确率、召回率、F1 分数。",
+   code:`from sklearn.metrics import confusion_matrix, classification_report
+pred = model.predict(X_test)
+print(confusion_matrix(y_test, pred))
+print(classification_report(y_test, pred, digits=3))`},
+  {cat:"ml", title:"交叉验证评估稳定性", file:"cv_score.py",
+   desc:"单次划分训练/测试集结果有偶然性。cross_val_score 把数据分 K 份轮流验证，得分更稳定可信。",
+   code:`from sklearn.model_selection import cross_val_score
+from sklearn.linear_model import LogisticRegression
+model = LogisticRegression(max_iter=1000)
+scores = cross_val_score(model, X, y, cv=5, scoring="accuracy")
+print("5折得分:", scores)
+print("均值:", scores.mean(), "标准差:", scores.std())`},
+  {cat:"ml", title:"保存与加载模型 joblib", file:"save_model.py",
+   desc:"训练好的模型用 joblib 存成文件，下次直接加载就能预测，省去重复训练，是模型上线的标准做法。",
+   code:`import joblib
+from sklearn.linear_model import LinearRegression
+model = LinearRegression()
+model.fit(X_train, y_train)
+joblib.dump(model, "model.pkl")        # 保存到文件
+loaded = joblib.load("model.pkl")      # 重新加载
+print(loaded.predict(X_test[:3]))`},
+];
+
+/* 合并外部题库数据（data/*.js 通过 window 注入） */
+const LESSONS = [].concat(
+  BASE_LESSONS,
+  window.PY_LESSONS || [],
+  window.TEXT_LESSONS || []
+);
+
+const CATS = [
+  {id:"all", name:"全部"},
+  {id:"python", name:"Python 基础"},
+  {id:"numpy", name:"NumPy"},
+  {id:"pandas", name:"Pandas"},
+  {id:"viz", name:"数据可视化"},
+  {id:"ml", name:"机器学习"},
+  {id:"story", name:"中文故事"},
+  {id:"interview", name:"面试常识"},
+];
+
+/* ========= 状态与引擎 ========= */
+let state = {
+  cat: "all",
+  lesson: null,
+  target: "",
+  typed: 0,        // 已正确输入的字符数（光标位置）
+  errors: 0,
+  totalKeys: 0,    // 总按键数（含错误）
+  startTime: null,
+  finished: false,
+  wrongIdx: -1,    // 当前错误位置
+  isCJK: false,    // 当前题目是否中文文本
+  composing: false // 输入法组合态
+};
+
+const $ = id => document.getElementById(id);
+
+function pickLesson(){
+  const pool = state.cat === "all" ? LESSONS : LESSONS.filter(l => l.cat === state.cat);
+  state.lesson = pool[Math.floor(Math.random() * pool.length)];
+  loadLesson();
+}
+
+function loadLesson(){
+  const l = state.lesson;
+  $("lessonTitle").textContent = l.title;
+  $("lessonCat").textContent = CATS.find(c => c.id === l.cat).name;
+  $("lessonDesc").textContent = l.desc;
+  $("fileName").textContent = l.file;
+  state.target = String(l.code).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  // 只有纯中文文本题按「字/分」统计并自动换行；代码题即使含中文注释仍用 WPM
+  state.isCJK = (l.cat === "story" || l.cat === "interview");
+  state.typed = 0;
+  state.errors = 0;
+  state.totalKeys = 0;
+  state.startTime = null;
+  state.finished = false;
+  state.wrongIdx = -1;
+
+  // 中文文本自动换行排版；WPM 改为「字/分」
+  $("codeBody").classList.toggle("wrap", state.isCJK);
+  $("speedLabel").textContent = state.isCJK ? "字/分 速度" : "WPM 速度";
+
+  renderCode();
+  updateStats();
+  $("modal").classList.remove("show");
+  $("focusHint").innerHTML = '👆 点击文字区域后开始打字，或直接按任意键开始';
+  syncInputValue();
+  focusInput();
+}
+
+/* 把隐藏输入框的内容同步为「已正确输入的前缀」 */
+function syncInputValue(){
+  const el = $("typeInput");
+  if (!el) return;
+  el.value = state.target.slice(0, state.typed);
+  try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {}
+}
+
+function renderCode(){
+  const body = $("codeBody");
+  body.innerHTML = "";
+  const t = state.target;
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < t.length; i++){
+    const span = document.createElement("span");
+    span.className = "ch";
+    span.dataset.idx = i;
+    let ch = t[i];
+    if (ch === " ") ch = "\u00A0";
+    if (ch === "\n") ch = "\u00A0\n";
+    span.textContent = ch;
+    if (i < state.typed) span.classList.add("correct");
+    frag.appendChild(span);
+  }
+  body.appendChild(frag);
+  highlightCurrent();
+}
+
+function highlightCurrent(){
+  document.querySelectorAll(".ch").forEach(s => s.classList.remove("current","wrong"));
+  document.querySelectorAll(".key").forEach(k => k.classList.remove("next"));
+  updateFingerHint();
+  if (state.finished) return;
+  const cur = state.typed;
+  const span = document.querySelector(`.ch[data-idx="${cur}"]`);
+  if (span){
+    if (state.wrongIdx === cur) span.classList.add("wrong");
+    else span.classList.add("current");
+    const nextChar = state.target[cur];
+    // 中文不需要虚拟键盘提示，只高亮待输入字符
+    if (nextChar && !isCJKChar(nextChar)){
+      const norm = normalizeChar(nextChar);
+      const keyEl = document.querySelector(`.key[data-key="${CSS.escape(norm)}"]`);
+      if (keyEl) keyEl.classList.add("next");
+    }
+    span.scrollIntoView({block:"nearest", inline:"nearest"});
+  }
+}
+
+/* 是否中文/中文标点：这类字符由输入法完成，不给按键指引 */
+function isCJKChar(ch){
+  return /[\u4e00-\u9fff\u3400-\u4dbf\u3000-\u303f\uff00-\uffef]/.test(ch);
+}
+
+/* 根据当前待输入字符，给出「该用哪根手指」的文字指引 */
+function describeFinger(ch){
+  if (ch === "\n") return {finger:"rp", text:"按 <span class=\"fh-finger\">Enter 回车键</span>（右小指）", preview:"↵ 回车"};
+  if (ch === "\t") return {finger:"lp", text:"按 <span class=\"fh-finger\">Tab 键</span>（左小指）", preview:"⇥ Tab"};
+  if (ch === " ")  return {finger:"th", text:"按 <span class=\"fh-finger\">空格键</span>（拇指）", preview:"␣ 空格"};
+  if (isCJKChar(ch)){
+    return {finger:null, text:'用 <b>中文输入法</b> 输入「' + ch + '」', preview:ch};
+  }
+  const needShift = SHIFT_MAP[ch] !== undefined || /[A-Z]/.test(ch);
+  const base = normalizeChar(ch);
+  const f = KEY_FINGER[base];
+  const fObj = f ? FINGER[f] : null;
+  const fc = fObj ? fObj.color : "inherit";
+  let text = `用 <span class="fh-finger" style="color:${fc}">${fObj ? fObj.name : "?"}</span> 按「${base}」键`;
+  if (needShift && fObj){
+    const shiftFinger = f.startsWith("l") ? "rp" : "lp"; // 对侧小指按 Shift
+    const sfObj = FINGER[shiftFinger];
+    const note = /[A-Z]/.test(ch) ? `输入大写 ${ch}` : `输入 ${ch}`;
+    text = `<span class="fh-finger" style="color:${sfObj.color}">${sfObj.name}</span> 按住 <b>Shift</b> + <span class="fh-finger" style="color:${fc}">${fObj.name}</span> 按「${base}」（${note}）`;
+  }
+  return {finger:f, text, preview:ch, needShift};
+}
+
+function updateFingerHint(){
+  const hint = $("fingerHint");
+  if (!hint) return;
+  if (state.finished){ hint.innerHTML = "🎉 本题已完成，点击「下一题」继续"; return; }
+  const ch = state.target[state.typed];
+  if (ch === undefined){ hint.innerHTML = "🎉 本题已完成"; return; }
+  const d = describeFinger(ch);
+  const dot = d.finger ? `<span class="fh-dot" style="background:${FINGER[d.finger].color}"></span>` : "";
+  hint.innerHTML = `${dot}<span class="fh-text">下一个字符：<span class="fh-prev">${d.preview}</span> → ${d.text}</span>`;
+}
+
+/* ========= 输入同步：英文直输与中文输入法组合输入都支持 ========= */
+function focusInput(){
+  const el = $("typeInput");
+  if (el) el.focus({ preventScroll: true });
+}
+
+function syncInput(){
+  const el = $("typeInput");
+  if (!el || state.finished || state.composing) return;
+
+  // 不间断空格归一为普通空格
+  const val = el.value.split("\u00A0").join(" ");
+  const prefix = state.target.slice(0, state.typed);
+  if (val === prefix) return;   // 无实际变化
+
+  // 退格 / 删除：输入框比已打前缀更短
+  if (val.length < prefix.length){
+    state.typed = val.length;
+    state.wrongIdx = -1;
+    syncInputValue();
+    renderCode();
+    updateStats();
+    return;
+  }
+
+  if (state.startTime === null){ state.startTime = Date.now(); tick(); }
+  $("focusHint").innerHTML = state.isCJK
+    ? '⌨️ 正在输入… <b>中文经输入法上屏，选对字才算正确</b>'
+    : '⌨️ 正在输入… <b>不要看键盘，看屏幕文字</b>';
+
+  const added = val.slice(prefix.length);   // 本次新增的字符（中文可能一次多个）
+  let i = state.typed;
+  for (const ch of added){
+    const expected = state.target[i];
+    if (expected === undefined) break;
+    state.totalKeys++;
+    if (ch === expected){
+      i++;
+    } else {
+      state.errors++;
+      state.wrongIdx = i;
+      break;
+    }
+  }
+  state.typed = i;
+  syncInputValue();
+  renderCode();
+  updateStats();
+  if (i >= state.target.length) finish();
+}
+
+function tick(){
+  if (state.finished || state.startTime === null) return;
+  updateStats();
+  setTimeout(tick, 500);
+}
+
+function calcSpeed(){
+  const elapsed = state.startTime ? (Date.now() - state.startTime)/1000 : 0;
+  const mins = elapsed/60;
+  if (mins <= 0) return 0;
+  // 中文按「字/分」，英文代码按 WPM（5 字符 = 1 词）
+  return state.isCJK ? Math.round(state.typed/mins) : Math.round((state.typed/5)/mins);
+}
+
+function updateStats(){
+  const elapsed = state.startTime ? (Date.now() - state.startTime)/1000 : 0;
+  const wpm = calcSpeed();
+  const acc = state.totalKeys > 0 ? Math.round((1 - state.errors/state.totalKeys)*100) : 100;
+  const prog = state.target.length ? Math.round(state.typed/state.target.length*100) : 0;
+  $("wpm").innerHTML = wpm + "<small></small>";
+  $("acc").innerHTML = acc + "<small>%</small>";
+  $("time").innerHTML = Math.round(elapsed) + "<small>s</small>";
+  $("errs").textContent = state.errors;
+  $("prog").innerHTML = prog + "<small>%</small>";
+  $("progBar").style.width = prog + "%";
+}
+
+function finish(){
+  state.finished = true;
+  const elapsed = (Date.now() - state.startTime)/1000;
+  const wpm = calcSpeed();
+  const acc = state.totalKeys > 0 ? Math.round((1 - state.errors/state.totalKeys)*100) : 100;
+  $("mWpm").textContent = wpm + (state.isCJK ? " 字/分" : " WPM");
+  $("mAcc").textContent = acc + "%";
+  $("mTime").textContent = Math.round(elapsed) + "s";
+  $("mErrs").textContent = state.errors;
+  updateStats();
+  let tip = "不错！保持节奏，继续挑战下一题。";
+  if (state.isCJK) tip = acc >= 95 ? "🔥 中文输入很稳！继续保持准确率。" : "中文输入建议先求准，选字慢一点没关系。";
+  else if (wpm >= 40 && acc >= 95) tip = "🔥 太棒了！指法熟练且准确，挑战更高难度吧！";
+  else if (wpm < 20) tip = "先放慢速度保证准确，肌肉记忆形成后速度会自然提升。";
+  else if (acc < 90) tip = "准确率偏低，先求准再求快，错了用 Backspace 退回。";
+  $("mTip").textContent = tip;
+  $("modal").classList.add("show");
+}
+
+/* ========= 事件绑定 ========= */
+function buildChips(){
+  const wrap = $("chips");
+  wrap.innerHTML = "";
+  CATS.forEach(c => {
+    const el = document.createElement("span");
+    el.className = "chip" + (c.id === state.cat ? " active" : "");
+    el.textContent = c.name;
+    el.onclick = () => { state.cat = c.id; buildChips(); pickLesson(); };
+    wrap.appendChild(el);
+  });
+  const total = state.cat === "all"
+    ? LESSONS.length
+    : LESSONS.filter(l => l.cat === state.cat).length;
+  const tc = $("tbCount");
+  if (tc) tc.textContent = "共 " + total + " 篇";
+}
+
+/* 输入框：承载英文直输与中文输入法的组合输入 */
+const typeInput = $("typeInput");
+
+typeInput.addEventListener("compositionstart", () => { state.composing = true; });
+typeInput.addEventListener("compositionend", () => {
+  state.composing = false;
+  syncInput();
+});
+typeInput.addEventListener("input", () => {
+  if (!state.composing) syncInput();
+});
+typeInput.addEventListener("keydown", e => {
+  if (e.key === "Tab") e.preventDefault();          // 防止焦点跳出
+  if (e.key === "Enter") e.stopPropagation();
+});
+/* 禁止粘贴/拖放，避免作弊式粘贴完成练习 */
+["paste","drop"].forEach(ev => {
+  typeInput.addEventListener(ev, e => e.preventDefault());
+});
+
+/* 点击文字区域聚焦输入框 */
+$("codeBody").addEventListener("click", focusInput);
+document.addEventListener("click", e => {
+  if (e.target.closest("button") || e.target.closest(".chip") || e.target.closest(".guide")) return;
+  if (e.target.closest(".modal")) return;
+  focusInput();
+});
+
+/* 虚拟键盘按下反馈 */
+document.addEventListener("keydown", e => {
+  const norm = e.key.length === 1 ? normalizeChar(e.key) :
+               e.key === " " ? " " : e.key.toLowerCase();
+  const keyEl = document.querySelector(`.key[data-key="${CSS.escape(norm)}"]`);
+  if (keyEl){ keyEl.classList.add("pressed"); setTimeout(()=>keyEl.classList.remove("pressed"), 120); }
+});
+
+$("newBtn").onclick = pickLesson;
+$("resetBtn").onclick = loadLesson;
+$("nextBtn").onclick = pickLesson;
+$("retryBtn").onclick = loadLesson;
+$("guideBtn").onclick = () => $("guide").classList.toggle("show");
+
+$("themeBtn").onclick = () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  const next = cur === "light" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem("theme", next);
+  $("themeBtn").textContent = next === "light" ? "🌙 深色模式" : "☀️ 浅色模式";
+};
+
+/* 主题初始化 */
+const saved = localStorage.getItem("theme") || "dark";
+document.documentElement.setAttribute("data-theme", saved);
+$("themeBtn").textContent = saved === "light" ? "☀️ 浅色模式" : "🌙 深色模式";
+
+/* 启动 */
+buildKeyboard();
+buildChips();
+pickLesson();
+</script>
+</body>
+</html>
